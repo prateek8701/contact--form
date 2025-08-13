@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Form with Authentication</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #87CEEB;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .form-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            font-weight: 300;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f5f5f5;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .auth-tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .auth-form, .contact-section {
+            display: none;
+        }
+
+        .auth-form.active, .contact-section.active {
+            display: block;
+        }
+
+        .user-info {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #27ae60;
+        }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            float: right;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: #fafafa;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+            padding: 5px 0;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .input-error {
+            border-color: #e74c3c !important;
+            background-color: #fdf2f2 !important;
+        }
+
+        .input-success {
+            border-color: #27ae60 !important;
+            background-color: #f8fff8 !important;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            color: #155724;
+            padding: 15px;
+            margin-top: 20px;
+            display: none;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .character-count {
+            font-size: 0.8rem;
+            color: #666;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .message-feedback {
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: none;
+            transition: all 0.3s ease;
+        }
+
+        .message-feedback.show {
+            display: block;
+        }
+
+        .feedback-info {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            color: #1976d2;
+        }
+
+        .feedback-warning {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            color: #f57c00;
+        }
+
+        .feedback-success {
+            background-color: #e8f5e8;
+            border-left: 4px solid #4caf50;
+            color: #388e3c;
+        }
+
+        .feedback-error {
+            background-color: #ffebee;
+            border-left: 4px solid #f44336;
+            color: #d32f2f;
+        }
+
+        .message-tips {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .message-tips h4 {
+            margin: 0 0 8px 0;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
+        .message-tips ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .message-tips li {
+            margin-bottom: 4px;
+        }
+
+        .typing-indicator {
+            font-size: 0.8rem;
+            color: #007bff;
+            margin-top: 5px;
+            display: none;
+            font-style: italic;
+        }
+
+        .typing-indicator.show {
+            display: block;
+        }
+
+        .message-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .word-count {
+            color: #666;
+        }
+
+        .estimated-reading-time {
+            color: #888;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .auth-switch a {
+            color: #667eea;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .auth-switch a:hover {
+            text-decoration: underline;
+        }
+
+        .password-strength {
+            margin-top: 5px;
+            font-size: 0.85rem;
+        }
+
+        .strength-weak { color: #e74c3c; }
+        .strength-medium { color: #f39c12; }
+        .strength-strong { color: #27ae60; }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+                margin: 10px;
+            }
+
+            .form-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Authentication Section -->
+        <div id="authSection" class="active">
+            <h1 class="form-title">Welcome</h1>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-tab="login">Login</div>
+                <div class="auth-tab" data-tab="register">Register</div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form active" novalidate>
+                <div class="form-group">
+                    <label for="loginEmail">Email Address <span class="required">*</span></label>
+                    <input type="email" id="loginEmail" name="email" required>
+                    <div class="error-message" id="loginEmailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password <span class="required">*</span></label>
+                    <input type="password" id="loginPassword" name="password" required>
+                    <div class="error-message" id="loginPasswordError"></div>
+                </div>
+
+                <button type="submit" class="submit-btn">Login</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="auth-form" novalidate>
+                <div class="form-group">
+                    <label for="registerName">Full Name <span class="required">*</span></label>
+                    <input type="text" id="registerName" name="name" required>
+                    <div class="error-message" id="registerNameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="registerEmail">Email Address <span class="required">*</span></label>
+                    <input type="email" id="registerEmail" name="email" required>
+                    <div class="error-message" id="registerEmailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="registerPassword">Password <span class="required">*</span></label>
+                    <input type="password" id="registerPassword" name="password" required>
+                    <div class="password-strength" id="passwordStrength"></div>
+                    <div class="error-message" id="registerPasswordError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password <span class="required">*</span></label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required>
+                    <div class="error-message" id="confirmPasswordError"></div>
+                </div>
+
+                <button type="submit" class="submit-btn">Register</button>
+            </form>
+        </div>
+
+        <!-- Contact Section (shown after login) -->
+        <div id="contactSection" class="contact-section">
+            <div class="user-info" id="userInfo">
+                <button class="logout-btn" onclick="logout()">Logout</button>
+                <strong>Welcome back!</strong><br>
+                <span id="userEmail"></span>
+            </div>
+
+            <h1 class="form-title">Contact Us</h1>
+            <form id="contactForm" novalidate>
+                <div class="form-group">
+                    <label for="name">Full Name <span class="required">*</span></label>
+                    <input type="text" id="name" name="name" required>
+                    <div class="error-message" id="nameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address <span class="required">*</span></label>
+                    <input type="email" id="email" name="email" required readonly>
+                    <div class="error-message" id="emailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Message <span class="required">*</span></label>
+                    <textarea id="message" name="message" placeholder="Tell us how we can help you..." required></textarea>
+                    
+                    <div class="message-stats">
+                        <div class="word-count" id="wordCount">0 words</div>
+                        <div class="character-count" id="messageCount">0 / 500 characters</div>
+                    </div>
+                    
+                    <div class="typing-indicator" id="typingIndicator">✍️ Typing...</div>
+                    
+                    <div class="message-feedback" id="messageFeedback"></div>
+                    
+                    <div class="message-tips">
+                        <h4>💡 Tips for a great message:</h4>
+                        <ul>
+                            <li>Be specific about your inquiry or request</li>
+                            <li>Include relevant details that help us assist you</li>
+                            <li>Mention any deadlines or urgency levels</li>
+                            <li>Feel free to ask questions - we're here to help!</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="error-message" id="messageError"></div>
+                </div>
+
+                <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+
+            <div class="success-message" id="successMessage">
+                <strong>Success!</strong> Your message has been sent successfully. We'll get back to you soon!
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class AuthenticationSystem {
+            constructor() {
+                this.users = this.loadUsers();
+                this.currentUser = this.loadCurrentUser();
+                this.emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.checkAuthState();
+            }
+
+            setupEventListeners() {
+                // Tab switching
+                document.querySelectorAll('.auth-tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => this.switchTab(e.target.dataset.tab));
+                });
+
+                // Form submissions
+                document.getElementById('loginForm').addEventListener('submit', (e) => this.handleLogin(e));
+                document.getElementById('registerForm').addEventListener('submit', (e) => this.handleRegister(e));
+
+                // Real-time validation
+                document.getElementById('registerPassword').addEventListener('input', (e) => this.checkPasswordStrength(e.target.value));
+                document.getElementById('confirmPassword').addEventListener('input', () => this.validatePasswordConfirm());
+            }
+
+            switchTab(tabName) {
+                document.querySelectorAll('.auth-tab').forEach(tab => tab.classList.remove('active'));
+                document.querySelectorAll('.auth-form').forEach(form => form.classList.remove('active'));
+                
+                document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+                document.getElementById(`${tabName}Form`).classList.add('active');
+            }
+
+            handleLogin(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('loginEmail').value.trim();
+                const password = document.getElementById('loginPassword').value;
+                
+                if (!this.validateLoginForm(email, password)) {
+                    return;
+                }
+
+                const user = this.authenticateUser(email, password);
+                if (user) {
+                    this.loginUser(user);
+                } else {
+                    this.showError(document.getElementById('loginPasswordError'), 'Invalid email or password');
+                }
+            }
+
+            handleRegister(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('registerName').value.trim();
+                const email = document.getElementById('registerEmail').value.trim();
+                const password = document.getElementById('registerPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                if (!this.validateRegisterForm(name, email, password, confirmPassword)) {
+                    return;
+                }
+
+                if (this.userExists(email)) {
+                    this.showError(document.getElementById('registerEmailError'), 'User with this email already exists');
+                    return;
+                }
+
+                const user = this.createUser(name, email, password);
+                this.loginUser(user);
+            }
+
+            validateLoginForm(email, password) {
+                let isValid = true;
+                
+                if (!email) {
+                    this.showError(document.getElementById('loginEmailError'), 'Email is required');
+                    isValid = false;
+                } else if (!this.emailRegex.test(email)) {
+                    this.showError(document.getElementById('loginEmailError'), 'Please enter a valid email');
+                    isValid = false;
+                } else {
+                    this.hideError(document.getElementById('loginEmailError'));
+                }
+                
+                if (!password) {
+                    this.showError(document.getElementById('loginPasswordError'), 'Password is required');
+                    isValid = false;
+                } else {
+                    this.hideError(document.getElementById('loginPasswordError'));
+                }
+                
+                return isValid;
+            }
+
+            validateRegisterForm(name, email, password, confirmPassword) {
+                let isValid = true;
+                
+                // Name validation
+                if (!name) {
+                    this.showError(document.getElementById('registerNameError'), 'Name is required');
+                    isValid = false;
+                } else if (name.length < 2) {
+                    this.showError(document.getElementById('registerNameError'), 'Name must be at least 2 characters');
+                    isValid = false;
+                } else {
+                    this.hideError(document.getElementById('registerNameError'));
+                }
+                
+                // Email validation
+                if (!email) {
+                    this.showError(document.getElementById('registerEmailError'), 'Email is required');
+                    isValid = false;
+                } else if (!this.emailRegex.test(email)) {
+                    this.showError(document.getElementById('registerEmailError'), 'Please enter a valid email');
+                    isValid = false;
+                } else {
+                    this.hideError(document.getElementById('registerEmailError'));
+                }
+                
+                // Password validation
+                if (!password) {
+                    this.showError(document.getElementById('registerPasswordError'), 'Password is required');
+                    isValid = false;
+                } else if (password.length < 6) {
+                    this.showError(document.getElementById('registerPasswordError'), 'Password must be at least 6 characters');
+                    isValid = false;
+                } else {
+                    this.hideError(document.getElementById('registerPasswordError'));
+                }
+                
+                // Confirm password validation
+                if (!confirmPassword) {
+                    this.showError(document.getElementById('confirmPasswordError'), 'Please confirm your password');
+                    isValid = false;
+                } else if (password !== confirmPassword) {
+                    this.showError(document.getElementById('confirmPasswordError'), 'Passwords do not match');
+                    isValid = false;
+                } else {
+                    this.hideError(document.getElementById('confirmPasswordError'));
+                }
+                
+                return isValid;
+            }
+
+            checkPasswordStrength(password) {
+                const strengthElement = document.getElementById('passwordStrength');
+                
+                if (password.length === 0) {
+                    strengthElement.textContent = '';
+                    return;
+                }
+                
+                let strength = 0;
+                if (password.length >= 8) strength++;
+                if (/[A-Z]/.test(password)) strength++;
+                if (/[a-z]/.test(password)) strength++;
+                if (/[0-9]/.test(password)) strength++;
+                if (/[^A-Za-z0-9]/.test(password)) strength++;
+                
+                if (strength < 2) {
+                    strengthElement.textContent = 'Password strength: Weak';
+                    strengthElement.className = 'password-strength strength-weak';
+                } else if (strength < 4) {
+                    strengthElement.textContent = 'Password strength: Medium';
+                    strengthElement.className = 'password-strength strength-medium';
+                } else {
+                    strengthElement.textContent = 'Password strength: Strong';
+                    strengthElement.className = 'password-strength strength-strong';
+                }
+            }
+
+            validatePasswordConfirm() {
+                const password = document.getElementById('registerPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                if (confirmPassword && password !== confirmPassword) {
+                    this.showError(document.getElementById('confirmPasswordError'), 'Passwords do not match');
+                } else {
+                    this.hideError(document.getElementById('confirmPasswordError'));
+                }
+            }
+
+            authenticateUser(email, password) {
+                return this.users.find(user => user.email === email && user.password === password);
+            }
+
+            userExists(email) {
+                return this.users.some(user => user.email === email);
+            }
+
+            createUser(name, email, password) {
+                const user = {
+                    id: Date.now().toString(),
+                    name: name,
+                    email: email,
+                    password: password,
+                    createdAt: new Date().toISOString()
+                };
+                
+                this.users.push(user);
+                this.saveUsers();
+                return user;
+            }
+
+            loginUser(user) {
+                this.currentUser = user;
+                this.saveCurrentUser();
+                this.showContactSection();
+            }
+
+            showContactSection() {
+                document.getElementById('authSection').classList.remove('active');
+                document.getElementById('contactSection').classList.add('active');
+                
+                // Pre-fill contact form
+                document.getElementById('userEmail').textContent = this.currentUser.email;
+                document.getElementById('name').value = this.currentUser.name;
+                document.getElementById('email').value = this.currentUser.email;
+                
+                // Initialize contact form validator
+                if (!this.contactValidator) {
+                    this.contactValidator = new ContactFormValidator();
+                }
+            }
+
+            checkAuthState() {
+                if (this.currentUser) {
+                    this.showContactSection();
+                }
+            }
+
+            showError(element, message) {
+                element.textContent = message;
+                element.classList.add('show');
+            }
+
+            hideError(element) {
+                element.classList.remove('show');
+            }
+
+            loadUsers() {
+                // Simulate loading users from storage
+                return [
+                    { id: '1', name: 'Demo User', email: 'demo@example.com', password: 'demo123', createdAt: new Date().toISOString() }
+                ];
+            }
+
+            saveUsers() {
+                // In a real app, this would save to a database
+                console.log('Users saved:', this.users);
+            }
+
+            loadCurrentUser() {
+                // In a real app, this would check session/token
+                return null;
+            }
+
+            saveCurrentUser() {
+                // In a real app, this would save session/token
+                console.log('User logged in:', this.currentUser);
+            }
+        }
+
+        class ContactFormValidator {
+            constructor() {
+                this.form = document.getElementById('contactForm');
+                this.nameField = document.getElementById('name');
+                this.emailField = document.getElementById('email');
+                this.messageField = document.getElementById('message');
+                this.successMessage = document.getElementById('successMessage');
+                
+                this.emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                
+                this.init();
+            }
+
+            init() {
+                this.form.addEventListener('submit', (e) => this.handleSubmit(e));
+                
+                // Enhanced message field listeners
+                this.messageField.addEventListener('input', () => {
+                    this.updateCharacterCount();
+                    this.updateWordCount();
+                    this.showTypingIndicator();
+                    this.provideFeedback();
+                });
+                
+                this.messageField.addEventListener('blur', () => {
+                    this.hideTypingIndicator();
+                    this.validateMessage();
+                });
+                
+                this.messageField.addEventListener('focus', () => {
+                    this.hideFeedback();
+                });
+                
+                this.updateCharacterCount();
+                this.updateWordCount();
+                
+                // Hide typing indicator after inactivity
+                this.typingTimer = null;
+            }
+
+            handleSubmit(e) {
+                e.preventDefault();
+                
+                this.successMessage.classList.remove('show');
+                
+                const isNameValid = this.validateName();
+                const isMessageValid = this.validateMessage();
+                
+                if (isNameValid && isMessageValid) {
+                    this.showSuccess();
+                    this.resetForm();
+                }
+            }
+
+            validateName() {
+                const name = this.nameField.value.trim();
+                const errorElement = document.getElementById('nameError');
+                
+                if (name === '') {
+                    this.showError(this.nameField, errorElement, 'Name is required');
+                    return false;
+                } else if (name.length < 2) {
+                    this.showError(this.nameField, errorElement, 'Name must be at least 2 characters long');
+                    return false;
+                } else {
+                    this.showSuccess(this.nameField, errorElement);
+                    return true;
+                }
+            }
+
+            validateMessage() {
+                const message = this.messageField.value.trim();
+                const errorElement = document.getElementById('messageError');
+                
+                if (message === '') {
+                    this.showError(this.messageField, errorElement, 'Message is required');
+                    return false;
+                } else if (message.length < 10) {
+                    this.showError(this.messageField, errorElement, 'Message must be at least 10 characters long');
+                    return false;
+                } else if (message.length > 500) {
+                    this.showError(this.messageField, errorElement, 'Message must be less than 500 characters');
+                    return false;
+                } else {
+                    this.showSuccess(this.messageField, errorElement);
+                    return true;
+                }
+            }
+
+            showError(field, errorElement, message) {
+                field.classList.add('input-error');
+                field.classList.remove('input-success');
+                errorElement.textContent = message;
+                errorElement.classList.add('show');
+            }
+
+            showSuccess(field, errorElement) {
+                field.classList.remove('input-error');
+                field.classList.add('input-success');
+                errorElement.classList.remove('show');
+            }
+
+            updateCharacterCount() {
+                const messageLength = this.messageField.value.length;
+                const countElement = document.getElementById('messageCount');
+                countElement.textContent = `${messageLength} / 500 characters`;
+                
+                if (messageLength > 450) {
+                    countElement.style.color = '#e74c3c';
+                } else if (messageLength > 400) {
+                    countElement.style.color = '#f39c12';
+                } else {
+                    countElement.style.color = '#666';
+                }
+            }
+
+            updateWordCount() {
+                const message = this.messageField.value.trim();
+                const wordCount = message ? message.split(/\s+/).length : 0;
+                const wordCountElement = document.getElementById('wordCount');
+                wordCountElement.textContent = `${wordCount} word${wordCount !== 1 ? 's' : ''}`;
+            }
+
+            showTypingIndicator() {
+                const indicator = document.getElementById('typingIndicator');
+                indicator.classList.add('show');
+                
+                // Clear existing timer
+                if (this.typingTimer) {
+                    clearTimeout(this.typingTimer);
+                }
+                
+                // Hide indicator after 1 second of inactivity
+                this.typingTimer = setTimeout(() => {
+                    this.hideTypingIndicator();
+                }, 1000);
+            }
+
+            hideTypingIndicator() {
+                const indicator = document.getElementById('typingIndicator');
+                indicator.classList.remove('show');
+                if (this.typingTimer) {
+                    clearTimeout(this.typingTimer);
+                }
+            }
+
+            provideFeedback() {
+                const message = this.messageField.value.trim();
+                const messageLength = message.length;
+                const wordCount = message ? message.split(/\s+/).length : 0;
+                const feedbackElement = document.getElementById('messageFeedback');
+
+                if (messageLength === 0) {
+                    this.hideFeedback();
+                    return;
+                }
+
+                let feedbackText = '';
+                let feedbackClass = '';
+
+                if (messageLength < 10) {
+                    feedbackText = '📝 Your message is quite short. Consider adding more details to help us understand your needs better.';
+                    feedbackClass = 'feedback-info';
+                } else if (messageLength < 50) {
+                    feedbackText = '👍 Good start! Adding a few more details would help us provide better assistance.';
+                    feedbackClass = 'feedback-info';
+                } else if (messageLength < 200) {
+                    if (wordCount < 20) {
+                        feedbackText = '✨ Great message length! Your message is clear and provides good detail.';
+                        feedbackClass = 'feedback-success';
+                    } else {
+                        feedbackText = '📖 Excellent detail level! This gives us a comprehensive understanding of your inquiry.';
+                        feedbackClass = 'feedback-success';
+                    }
+                } else if (messageLength < 400) {
+                    feedbackText = '📚 Very detailed message! Make sure all the information is relevant to your main question.';
+                    feedbackClass = 'feedback-success';
+                } else if (messageLength < 450) {
+                    feedbackText = '⚠️ Your message is getting quite long. Consider if all details are necessary.';
+                    feedbackClass = 'feedback-warning';
+                } else if (messageLength < 500) {
+                    feedbackText = '🚨 Approaching character limit! You have ' + (500 - messageLength) + ' characters remaining.';
+                    feedbackClass = 'feedback-warning';
+                } else {
+                    feedbackText = '❌ Character limit exceeded! Please shorten your message.';
+                    feedbackClass = 'feedback-error';
+                }
+
+                // Additional contextual feedback
+                if (message.includes('urgent') || message.includes('URGENT')) {
+                    feedbackText += ' 🔥 We see this is urgent - we\'ll prioritize your request!';
+                }
+
+                if (message.includes('?')) {
+                    const questionCount = (message.match(/\?/g) || []).length;
+                    if (questionCount > 3) {
+                        feedbackText += ' ❓ Multiple questions detected - we\'ll address each one in our response.';
+                    }
+                }
+
+                feedbackElement.textContent = feedbackText;
+                feedbackElement.className = `message-feedback ${feedbackClass} show`;
+            }
+
+            hideFeedback() {
+                const feedbackElement = document.getElementById('messageFeedback');
+                feedbackElement.classList.remove('show');
+            }
+
+            showSuccess() {
+                this.successMessage.classList.add('show');
+                this.successMessage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            resetForm() {
+                setTimeout(() => {
+                    // Only reset the message field, keep user info
+                    this.messageField.value = '';
+                    this.messageField.classList.remove('input-error', 'input-success');
+                    document.getElementById('messageError').classList.remove('show');
+                    this.updateCharacterCount();
+                }, 2000);
+            }
+        }
+
+        // Global logout function
+        function logout() {
+            document.getElementById('contactSection').classList.remove('active');
+            document.getElementById('authSection').classList.add('active');
+            
+            // Clear forms
+            document.getElementById('loginForm').reset();
+            document.getElementById('registerForm').reset();
+            document.getElementById('contactForm').reset();
+            
+            // Clear any error states
+            document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+            document.querySelectorAll('.input-error, .input-success').forEach(el => {
+                el.classList.remove('input-error', 'input-success');
+            });
+            
+            console.log('User logged out');
+        }
+
+        // Initialize the authentication system when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new AuthenticationSystem();
+        });
+
+        // Demo credentials info
+        console.log('Demo Login Credentials:');
+        console.log('Email: demo@example.com');
+        console.log('Password: demo123');
+    </script>
+</body>
+</html>
